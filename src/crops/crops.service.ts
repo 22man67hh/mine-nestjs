@@ -16,7 +16,13 @@ export class CropsService {
     return this.prisma.crop.create({
       data: {
         ...createCropDto,
-        imagePath,
+        plantDate: new Date(createCropDto.plantDate),
+        harvestDate: createCropDto.harvestDate ? new Date(createCropDto.harvestDate) : undefined,
+             quantity: createCropDto.quantity
+        ? Number(createCropDto.quantity)
+        : undefined,
+
+      image:  imagePath,
         userId,
       },
     });

@@ -1,3 +1,4 @@
+import { Type } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
@@ -38,6 +39,7 @@ export class CreateCropDto {
   })
   cropType!: CropType;
   @IsOptional()
+  @Type(() => Number)
   @IsInt()
   @IsPositive()
   quantity?: number;

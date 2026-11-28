@@ -37,7 +37,7 @@ model Crop {
   name String 
   description String
   image String?
-  plantDate String
+  plantDate DateTime
   harvestDate DateTime?
   quantity Int?
   cropType CropType
