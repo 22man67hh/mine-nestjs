@@ -9,11 +9,23 @@ import { MailServiceService } from './mail-service/mail-service.service';
 import { MailModule } from './mail/mail.module';
 import { CropsModule } from './crops/crops.module';
 import { CattleModule } from './cattle/cattle.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 
 @Module({
-  imports: [UserModule, AuthModule,ConfigModule.forRoot({
+  imports: [
+    
+    
+    UserModule, AuthModule,ConfigModule.forRoot({
     isGlobal:true
-  }), DatabaseModule, MailModule, CropsModule, CattleModule],
+  }),
+  ServeStaticModule.forRoot({
+    rootPath: join(
+        process.env.UPLOAD_DIR || './uploads',
+      ),    
+      serveRoot: '/uploads',  }),
+  
+  DatabaseModule, MailModule, CropsModule, CattleModule],
   controllers: [AppController],
   providers: [AppService, MailServiceService],
 })

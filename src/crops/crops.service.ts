@@ -12,10 +12,11 @@ import { Prisma } from '@prisma/client';
 @Injectable()
 export class CropsService {
   constructor(private readonly prisma: DatabaseService) {}
-  async create(userId: number, createCropDto: CreateCropDto) {
+  async create(userId: number, createCropDto: CreateCropDto, imagePath?: string) {
     return this.prisma.crop.create({
       data: {
         ...createCropDto,
+        imagePath,
         userId,
       },
     });

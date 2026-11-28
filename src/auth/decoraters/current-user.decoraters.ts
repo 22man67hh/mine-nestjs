@@ -6,7 +6,7 @@ export const CurrentUser=createParamDecorator(
         const user=request.user
         if(data){
             if(data==='id' || data==='userId'){
-                return user?.id 
+                return user?.id  ?? user?.userId
             }
             return user?.[data]
         }

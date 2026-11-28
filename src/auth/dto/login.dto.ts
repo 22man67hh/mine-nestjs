@@ -5,5 +5,5 @@ export class LoginDto {
     @IsNotEmpty({message:"email is required"})
     email!: string;
     @IsNotEmpty({message:"password is required"})
-    pass!: string;
+    password!: string;
 }

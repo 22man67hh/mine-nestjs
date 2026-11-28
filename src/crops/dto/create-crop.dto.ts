@@ -25,8 +25,8 @@ export class CreateCropDto {
   @IsNotEmpty({ message: 'name is required' })
   name!: string;
 
-  @IsOptional()
-  image?: string;
+  // @IsOptional()
+  // imagePath?: string;
   @IsString()
   @IsNotEmpty()
   plantDate!: string;

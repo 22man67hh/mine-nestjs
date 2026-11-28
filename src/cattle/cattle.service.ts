@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateCattleDto } from './dto/create-cattle.dto';
 import { UpdateCattleDto } from './dto/update-cattle.dto';
 import { DatabaseService } from 'src/database/database.service';
@@ -14,11 +18,10 @@ export class CattleService {
         ...createCattleDto,
         userId,
       },
-    })
+    });
   }
 
-
- async findAll(userId: number, query: FindCattQueryDto) {
+  async findAll(userId: number, query: FindCattQueryDto) {
     const { page = 1, limit = 1, cattleType } = query;
     const skip = (page - 1) * limit;
     const where: Prisma.CattleWhereInput = {
@@ -48,8 +51,19 @@ export class CattleService {
     return this.prisma.cattle.findUnique({ where: { id } });
   }
 
-  update(id: number, updateCattleDto: UpdateCattleDto, userId: number) {
-    
+  async update(id: number, updateCattleDto: UpdateCattleDto, userId: number) {
+    const cattle = await this.prisma.cattle.findUnique({
+      where: { id },
+    });
+
+    if (!cattle) {
+      throw new NotFoundException('cattle not found');
+    }
+
+    if (cattle.userId !== userId) {
+      throw new ForbiddenException('you are not allowed to update this cattle');
+    }
+
     return this.prisma.cattle.update({
       where: { id },
       data: updateCattleDto,
@@ -60,18 +74,16 @@ export class CattleService {
   }
 
   async remove(id: number, userId: number) {
-const cattle=await this.prisma.cattle.findUnique({
-  where:{id},
-  select:{userId:true}
-});
-if(!cattle){
-  throw new NotFoundException('cattle not found');
-}
-if(cattle.userId!==userId){
-  throw new ForbiddenException('you are not allowed to delete this cattle');
-}
-return this.prisma.cattle.delete({where:{id}});
-
-
+    const cattle = await this.prisma.cattle.findUnique({
+      where: { id },
+      select: { userId: true },
+    });
+    if (!cattle) {
+      throw new NotFoundException('cattle not found');
+    }
+    if (cattle.userId !== userId) {
+      throw new ForbiddenException('you are not allowed to delete this cattle');
+    }
+    return this.prisma.cattle.delete({ where: { id } });
   }
 }

@@ -1,10 +1,11 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
 
 import { DatabaseService } from 'src/database/database.service';
 import { MailServiceService } from 'src/mail-service/mail-service.service';
+import { CurrentUser } from 'src/auth/decoraters/current-user.decoraters';
 @Injectable()
 export class UserService {
   constructor(private readonly prisma: DatabaseService,
@@ -23,7 +24,7 @@ export class UserService {
 const hashPassword = await bcrypt.hash(password, saltOrRounds);
 
 const otp =this.mailService.generateOtp();
-const otpExpiresAt=new Date(Date.now()+10*60*1000);
+const otpExpiresAt=new Date(Date.now()+30*60*1000);
 const hashedOtp = await bcrypt.hash(otp, saltOrRounds);
     const newUser = await this.prisma.user.create({
       data: {
@@ -42,7 +43,7 @@ const hashedOtp = await bcrypt.hash(otp, saltOrRounds);
 await this.mailService.sendOtpEmail(email,otp);
     const { password: _, ...userWithoutPassword } = newUser;
     return {
-      message:'Registration successfull please check emial for verification',
+      message:'Registration successfull please check email for verification',
       user:userWithoutPassword,
     };
   }
@@ -67,5 +68,46 @@ await this.mailService.sendOtpEmail(email,otp);
       where:{email}
     })
     return user ;
+  }
+
+  me(userId: number) {
+    return this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+  }
+
+  async verifyOtp(email: string,otp: string){
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+if(user.emailVerifiedAt){
+  throw new BadRequestException('Email already verified');
+}
+
+    if (user.otpExpiresAt && user.otpExpiresAt < new Date()) {
+      throw new BadRequestException('OTP expired');
+    }
+    if (await bcrypt.compare(otp, user.otp!)) {
+     await this.prisma.user.update({
+      where:{email},
+      data:{
+        emailVerifiedAt:new Date(),
+        otp:'',
+        otpExpiresAt:null,
+        isActive:true
+      }
+     })
+     return {
+      message:'Email verified successfully',
+      success:true,
+     };
+
+
+
+    }
+    throw new UnauthorizedException('Invalid OTP');
   }
 }
