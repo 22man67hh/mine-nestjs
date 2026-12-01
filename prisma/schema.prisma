@@ -47,6 +47,8 @@ model Crop {
   updateAt DateTime @updatedAt
   userId Int
   user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  expenses CropExpenses[]
+  incomes CropIncome[]
 
 
 }
@@ -118,4 +120,81 @@ enum HealthStatus {
   QUARANTINED
   SOLD
   DECEASED
+}
+
+
+
+
+//  crop expenses table
+
+enum ExpenseType{
+  FERTILIZER
+  PESTICIDE
+  SEEDS
+  LABOR
+  IRRIGATION
+  TRANSPORTATION
+  OTHER
+}
+model CropExpenses{
+  id Int @id @default(autoincrement())
+  title String
+  expense ExpenseType
+  amount Decimal @db.Decimal(10,2)
+  quantity Int?
+  unit String?
+  expenseDate DateTime
+  note String?
+  isParma Boolean @default(false)
+  isPaid Boolean @default(false)
+  cropId Int?
+    crop Crop? @relation(fields: [cropId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([cropId])
+  @@index([expenseDate])
+  @@map("crop_expenses")
+
+
+
+}
+
+enum IncomeSource {
+  HARVEST_SALE
+  BYPRODUCT_SALE // e.g., straw, husk, seeds
+  SUBSIDY        // Government or cooperative grants
+  INSURANCE_CLAIM
+  OTHER
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+  PARTIAL
+}
+
+model CropIncome {
+  id            Int           @id @default(autoincrement())
+  title         String      
+  source        IncomeSource  @default(HARVEST_SALE)
+  quantity      Float?      
+  unit          String?       // e.g., "kg", "quintal", "crates"
+  pricePerUnit  Decimal?      @db.Decimal(10, 2)
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  incomeDate    DateTime      @default(now())
+  buyerName     String?      
+  paymentStatus PaymentStatus @default(PAID)
+  notes         String?
+  receiptUrl    String?     
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  cropId        Int
+  crop          Crop          @relation(fields: [cropId], references: [id], onDelete: Cascade)
+
+  @@index([cropId])
+  @@index([incomeDate])
+  @@map("crop_incomes")
 }

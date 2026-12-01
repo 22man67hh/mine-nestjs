@@ -28,6 +28,7 @@ import { randomUUID } from 'crypto';
 import { mkdirSync } from 'fs';
 import { extname, join } from 'path';
 import { Max } from 'class-validator';
+import type { User } from '@prisma/client';
 @Controller('crops')
 @UseGuards(JwtAuthGuard)
 export class CropsController {
@@ -89,10 +90,10 @@ export class CropsController {
 
   @Get()
   findAll(
-    @CurrentUser('id') userId: number,
+    @CurrentUser() user: User,
     @Query(new ValidationPipe({ transform: true })) query: FindCropsQueryDto,
   ) {
-    return this.cropsService.findAll(userId, query);
+    return this.cropsService.findAll(user.id, query);
   }
 
   @Get(':id')
@@ -103,10 +104,10 @@ export class CropsController {
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser('id') userId: number,
+    @CurrentUser() user: User,
     @Body() updateCropDto: UpdateCropDto,
   ) {
-    return this.cropsService.update(id, userId, updateCropDto);
+    return this.cropsService.update(id, user.id, updateCropDto);
   }
 
   @Delete(':id')
