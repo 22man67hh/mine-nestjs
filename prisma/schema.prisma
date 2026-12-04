@@ -29,6 +29,7 @@ model User{
   otpExpiresAt DateTime?
   crops Crop[]
   cattles Cattle[]
+  supplies FarmSupply[]
 
 
 }
@@ -49,6 +50,7 @@ model Crop {
   user User @relation(fields: [userId],references: [id],onDelete: Cascade)
   expenses CropExpenses[]
   incomes CropIncome[]
+  
 
 
 }
@@ -152,8 +154,11 @@ model CropExpenses{
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+supplyId Int?
+supply FarmSupply? @relation(fields:[supplyId],references:[id],onDelete: SetNull)
   @@index([cropId])
   @@index([expenseDate])
+  @@index([supplyId])
   @@map("crop_expenses")
 
 
@@ -172,6 +177,8 @@ enum PaymentStatus {
   PAID
   PENDING
   PARTIAL
+  CANCELLED
+  DUE
 }
 
 model CropIncome {
@@ -197,4 +204,71 @@ model CropIncome {
   @@index([cropId])
   @@index([incomeDate])
   @@map("crop_incomes")
+}
+
+
+enum SupplyCategory{
+  SEEDS
+  FERTILIZERS
+  PESTICIDES
+  EQUIPMENT
+  FEED
+  MEDICALSupplies
+  OTHER
+}
+enum SupplyUnit{
+  KG
+  TON
+  CRATES
+  LITERS
+  PKT
+  ML
+  GM
+  PCS
+  BTL
+  BAGs
+  CAN
+
+  OTHER
+}
+model FarmSupply{
+  id Int @id @default(autoincrement())
+  name String
+  category SupplyCategory
+  purchaseUnit SupplyUnit
+  consumeUnit SupplyUnit
+  availableQuantity Float?
+  avgPricePerUnit Decimal? @db.Decimal(10,2)
+  lowStockThreshold Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId Int
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+
+
+  @@index([userId])
+  @@index([name])
+  @@unique([userId,name])
+  @@map("farm_supplies")
+  purchases SupplyPurchase[]
+cropExpenses CropExpenses[]
+}
+
+model SupplyPurchase {
+  id           Int        @id @default(autoincrement())
+  quantity     Float      
+  totalCost    Decimal    @db.Decimal(10, 2) 
+  pricePerUnit Decimal    @db.Decimal(10, 2)
+  purchaseDate DateTime   @default(now())
+  paymentStatus PaymentStatus @default(PAID)
+  paidAmount   Decimal    @db.Decimal(10, 2)
+  supplierName String?
+  notes        String?
+
+  supplyId     Int
+  supply       FarmSupply @relation(fields: [supplyId], references: [id], onDelete: Cascade)
+
+  @@index([supplyId])
+  @@map("supply_purchases")
 }

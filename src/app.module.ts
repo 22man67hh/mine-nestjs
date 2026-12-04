@@ -12,6 +12,7 @@ import { CattleModule } from './cattle/cattle.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { CropExpensesModule } from './crop-expenses/crop-expenses.module';
+import { FarmSuppliesModule } from './farm-supplies/farm-supplies.module';
 
 @Module({
   imports: [
@@ -26,7 +27,7 @@ import { CropExpensesModule } from './crop-expenses/crop-expenses.module';
       ),    
       serveRoot: '/uploads',  }),
   
-  DatabaseModule, MailModule, CropsModule, CattleModule, CropExpensesModule],
+  DatabaseModule, MailModule, CropsModule, CattleModule, CropExpensesModule, FarmSuppliesModule],
   controllers: [AppController],
   providers: [AppService, MailServiceService],
 })
