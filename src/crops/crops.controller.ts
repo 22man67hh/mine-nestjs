@@ -35,58 +35,53 @@ export class CropsController {
   constructor(private readonly cropsService: CropsService) {}
 
   @Post()
- @UseInterceptors(
-  FileInterceptor('image', {
-    storage: diskStorage({
-      destination: (req, file, cb) => {
-        const uploadDir = join(
-          process.env.UPLOAD_DIR || './uploads',
-          'crops',
-        );
+  @UseInterceptors(
+    FileInterceptor('image', {
+      storage: diskStorage({
+        destination: (req, file, cb) => {
+          const uploadDir = join(
+            process.env.UPLOAD_DIR || './uploads',
+            'crops',
+          );
 
-        mkdirSync(uploadDir, { recursive: true });
+          mkdirSync(uploadDir, { recursive: true });
 
-        cb(null, uploadDir);
-      },
+          cb(null, uploadDir);
+        },
 
-      filename: (req, file, cb) => {
-        const uniqueName = randomUUID() + extname(file.originalname) + new Date().getTime();
+        filename: (req, file, cb) => {
+          const uniqueName =
+            randomUUID() + extname(file.originalname) + new Date().getTime();
 
-        cb(null, uniqueName);
-      },
-    }),
-  }),
-)
-  create(
-  @CurrentUser('id') userId: number,
-
-  @Body() createCropDto: CreateCropDto,
-
-  @UploadedFile(
-    new ParseFilePipe({
-      fileIsRequired: false,
-      validators: [
-        new MaxFileSizeValidator({
-          maxSize: 5 * 1024 * 1024, // 5 MB
-        }),
-        // new FileTypeValidator({
-        //   fileType: /^image\/(jpeg|png|webp)$/,
-        // }),
-      ],
+          cb(null, uniqueName);
+        },
+      }),
     }),
   )
-  file?: Express.Multer.File,
-) {
-  const imagePath = file
-    ? `/uploads/crops/${file.filename}`
-    : undefined;
+  create(
+    @CurrentUser('id') userId: number,
 
-  return this.cropsService.create(
-    userId,
-    createCropDto,
-    imagePath,
-  );
-}
+    @Body() createCropDto: CreateCropDto,
+
+    @UploadedFile(
+      new ParseFilePipe({
+        fileIsRequired: false,
+        validators: [
+          new MaxFileSizeValidator({
+            maxSize: 5 * 1024 * 1024, // 5 MB
+          }),
+          // new FileTypeValidator({
+          //   fileType: /^image\/(jpeg|png|webp)$/,
+          // }),
+        ],
+      }),
+    )
+    file?: Express.Multer.File,
+  ) {
+    const imagePath = file ? `/uploads/crops/${file.filename}` : undefined;
+
+    return this.cropsService.create(userId, createCropDto, imagePath);
+  }
 
   @Get()
   findAll(
@@ -113,5 +108,10 @@ export class CropsController {
   @Delete(':id')
   remove(@Param('id') id: string, @CurrentUser('id') userId: number) {
     return this.cropsService.remove(+id, userId);
+  }
+
+  @Get('recent')
+  getCropRecentActivities(@CurrentUser() user: User) {
+    return this.cropsService.getRecentCropActivities(user.id);
   }
 }

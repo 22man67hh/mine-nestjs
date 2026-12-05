@@ -1,15 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ValidationPipe } from '@nestjs/common';
 import { FarmSuppliesService } from './farm-supplies.service';
 import { CreateFarmSupplyDto } from './dto/create-farm-supply.dto';
 import { UpdateFarmSupplyDto } from './dto/update-farm-supply.dto';
+import { CurrentUser } from 'src/auth/decoraters/current-user.decoraters';
 
 @Controller('farm-supplies')
 export class FarmSuppliesController {
   constructor(private readonly farmSuppliesService: FarmSuppliesService) {}
 
   @Post()
-  create(@Body() createFarmSupplyDto: CreateFarmSupplyDto) {
-    return this.farmSuppliesService.create(createFarmSupplyDto);
+  create(@Body(ValidationPipe) createFarmSupplyDto: CreateFarmSupplyDto,@CurrentUser() userId: number) {
+    return this.farmSuppliesService.create(createFarmSupplyDto,userId);
   }
 
   @Get()

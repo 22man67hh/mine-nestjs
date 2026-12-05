@@ -1,12 +1,26 @@
 import { Injectable } from '@nestjs/common';
 import { CreateFarmSupplyDto } from './dto/create-farm-supply.dto';
 import { UpdateFarmSupplyDto } from './dto/update-farm-supply.dto';
+import { CurrentUser } from 'src/auth/decoraters/current-user.decoraters';
+import { DatabaseService } from 'src/database/database.service';
 
 @Injectable()
 export class FarmSuppliesService {
-  create(createFarmSupplyDto: CreateFarmSupplyDto) {
-    return 'This action adds a new farmSupply';
+    constructor(private readonly prisma: DatabaseService) {}
+  
+ async create(createFarmSupplyDto: CreateFarmSupplyDto,userId:number) {
+    
+const data={
+      ...createFarmSupplyDto,
+      userId,
+}
+
+return this.prisma.farmSupply.create({
+      data,
+});
+
   }
+
 
   findAll() {
     return `This action returns all farmSupplies`;

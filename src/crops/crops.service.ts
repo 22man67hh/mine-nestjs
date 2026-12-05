@@ -41,6 +41,7 @@ export class CropsService {
         where,
         skip,
         take: limit,
+        include: {expenses:true},
         orderBy: { createdAt: 'desc' },
       }),
     ]);
@@ -55,7 +56,7 @@ export class CropsService {
   }
 
   async findOne(id: number) {
-    return this.prisma.crop.findUnique({ where: { id } });
+    return this.prisma.crop.findUnique({ where: { id },include: {expenses:true} });
   }
 
   async update(id: number, userId: number, updateCropDto: UpdateCropDto) {
@@ -89,5 +90,15 @@ export class CropsService {
     return this.prisma.crop.delete({
       where: { id },
     });
+  }
+  async getRecentCropActivities(userId: number) {
+    const cropExpenses=await this.prisma.cropExpenses.findMany({
+      where: { crop:{userId} },
+      orderBy: { createdAt: 'desc' },
+      take:5,
+    });
+
+    
+    return cropExpenses;
   }
 }
