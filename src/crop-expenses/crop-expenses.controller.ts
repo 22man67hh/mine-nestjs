@@ -1,8 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, UseGuards, Query } from '@nestjs/common';
 import { CropExpensesService } from './crop-expenses.service';
 import { CreateCropExpenseDto } from './dto/create-crop-expense.dto';
 import { UpdateCropExpenseDto } from './dto/update-crop-expense.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { FindExpenseQueryDto } from './dto/find-expense-query.dto';
+import { CurrentUser } from 'src/auth/decoraters/current-user.decoraters';
+import  type{ User } from '@prisma/client';
 
 @Controller('crop-expenses')
 @UseGuards(JwtAuthGuard)
@@ -17,8 +20,9 @@ export class CropExpensesController {
   }
 
   @Get()
-  findAll() {
-    return this.cropExpensesService.findAll();
+  findAll(@Query() findExpenseQueryDto: FindExpenseQueryDto,@CurrentUser() user :User) {
+    return this.cropExpensesService.findAll(findExpenseQueryDto,user.id)
+    ;
   }
 
   @Get(':id')
@@ -34,7 +38,7 @@ export class CropExpensesController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.cropExpensesService.remove(+id);
+  remove(@Param('id') id: string,@CurrentUser() user :User) {
+    return this.cropExpensesService.remove(+id,user.id);
   }
 }

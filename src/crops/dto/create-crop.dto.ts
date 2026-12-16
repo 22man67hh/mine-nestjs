@@ -3,9 +3,12 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsPositive,
   IsString,
+  Max,
+  Min,
 } from 'class-validator';
 
 export enum CropType {
@@ -43,6 +46,19 @@ export class CreateCropDto {
   @IsInt()
   @IsPositive()
   quantity?: number;
+
+
+@IsOptional()
+@IsNumber({ maxDecimalPlaces: 2 })
+@Min(0)
+@Max(99999999.99)
+fieldArea?: number;
+@IsOptional()
+@IsString()
+fieldUnit?: string;
+
+
+
   @IsString()
   @IsNotEmpty()
   description!: string;
@@ -50,5 +66,7 @@ export class CreateCropDto {
   @IsString()
   @IsNotEmpty()
   unit!: string;
+
+  
  
 }

@@ -92,13 +92,18 @@ export class CropsService {
     });
   }
   async getRecentCropActivities(userId: number) {
+
     const cropExpenses=await this.prisma.cropExpenses.findMany({
       where: { crop:{userId} },
       orderBy: { createdAt: 'desc' },
       take:5,
+      include: { crop: true },
     });
 
     
-    return cropExpenses;
+    return cropExpenses.map((item)=>({
+      ...item,
+      type: 'expense' as const,
+    }));
   }
 }

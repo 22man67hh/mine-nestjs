@@ -90,7 +90,10 @@ export class CropsController {
   ) {
     return this.cropsService.findAll(user.id, query);
   }
-
+  @Get('recent')
+  getCropRecentActivities(@CurrentUser() user: User) {
+    return this.cropsService.getRecentCropActivities(user.id);
+  }
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.cropsService.findOne(+id);
@@ -110,8 +113,5 @@ export class CropsController {
     return this.cropsService.remove(+id, userId);
   }
 
-  @Get('recent')
-  getCropRecentActivities(@CurrentUser() user: User) {
-    return this.cropsService.getRecentCropActivities(user.id);
-  }
+
 }

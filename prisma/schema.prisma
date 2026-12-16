@@ -144,6 +144,9 @@ model CropExpenses{
   expense ExpenseType
   amount Decimal @db.Decimal(10,2)
   quantity Decimal @db.Decimal(10,2)
+
+  fieldArea Float? @default(0.0)
+  fieldUnit String?
   unit String?
   expenseDate DateTime
   note String?
