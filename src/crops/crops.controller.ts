@@ -102,10 +102,10 @@ export class CropsController {
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @CurrentUser() user: User,
+    @CurrentUser() user: any,
     @Body() updateCropDto: UpdateCropDto,
   ) {
-    return this.cropsService.update(id, user.id, updateCropDto);
+    return this.cropsService.update(id, user.userId, updateCropDto);
   }
 
   @Delete(':id')

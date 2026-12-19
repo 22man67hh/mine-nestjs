@@ -32,8 +32,7 @@ export class CropExpensesService {
     } as any);
   }
 async findAll(query: FindExpenseQueryDto, userId: number) {
-  const { page, limit, cropId, expenseDate } = query;
-
+const { page = 1, limit = 10, cropId, expenseDate } = query;
   return this.prisma.cropExpenses.findMany({
     where: {
       crop: {
@@ -45,8 +44,8 @@ async findAll(query: FindExpenseQueryDto, userId: number) {
     include: {
       crop: true,
     },
-    skip: (page - 1) * limit,
-    take: limit,
+  skip: (Number(page) - 1) * Number(limit),
+    take: Number(limit),
     orderBy: {
       id: 'desc',
     },
@@ -54,7 +53,11 @@ async findAll(query: FindExpenseQueryDto, userId: number) {
 }
 
   findOne(id: number) {
-    return `This action returns a #${id} cropExpense`;
+    return this.prisma.cropExpenses.findFirst({
+      where: {
+        id,
+      },
+    });
   }
 
   async update(id: number, updateCropExpenseDto: UpdateCropExpenseDto) {

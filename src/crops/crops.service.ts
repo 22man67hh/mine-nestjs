@@ -64,6 +64,7 @@ export class CropsService {
     if (!crop) {
       throw new NotFoundException('crop not found');
     }
+    console.log(`current user id: ${userId} and crop user id: ${crop.userId}`)
     if (crop.userId !== userId) {
       throw new ForbiddenException('you are not allowed to update this crop');
     }
