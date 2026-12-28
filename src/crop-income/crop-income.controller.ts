@@ -11,7 +11,7 @@ export class CropIncomeController {
 
   @Post()
   create(@Body() createCropIncomeDto: CreateCropIncomeDto,@CurrentUser() user: User) {
-    return this.cropIncomeService.create(createCropIncomeDto);
+    return this.cropIncomeService.create(createCropIncomeDto,user.id);
   }
 
   @Get()
@@ -25,8 +25,8 @@ export class CropIncomeController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCropIncomeDto: UpdateCropIncomeDto) {
-    return this.cropIncomeService.update(+id, updateCropIncomeDto);
+  update(@Param('id') id: string, @Body() updateCropIncomeDto: UpdateCropIncomeDto,@CurrentUser() user: User) {
+    return this.cropIncomeService.update(+id, updateCropIncomeDto,user.id);
   }
 
   @Delete(':id')

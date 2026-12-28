@@ -14,6 +14,7 @@ import { join } from 'path';
 import { CropExpensesModule } from './crop-expenses/crop-expenses.module';
 import { FarmSuppliesModule } from './farm-supplies/farm-supplies.module';
 import { CropIncomeModule } from './crop-income/crop-income.module';
+import { CattleIncomeModule } from './cattle-income/cattle-income.module';
 
 @Module({
   imports: [
@@ -28,7 +29,7 @@ import { CropIncomeModule } from './crop-income/crop-income.module';
       ),    
       serveRoot: '/uploads',  }),
   
-  DatabaseModule, MailModule, CropsModule, CattleModule, CropExpensesModule, FarmSuppliesModule, CropIncomeModule],
+  DatabaseModule, MailModule, CropsModule, CattleModule, CropExpensesModule, FarmSuppliesModule, CropIncomeModule, CattleIncomeModule],
   controllers: [AppController],
   providers: [AppService, MailServiceService],
 })

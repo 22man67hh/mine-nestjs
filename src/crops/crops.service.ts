@@ -12,17 +12,23 @@ import { Prisma } from '@prisma/client';
 @Injectable()
 export class CropsService {
   constructor(private readonly prisma: DatabaseService) {}
-  async create(userId: number, createCropDto: CreateCropDto, imagePath?: string) {
+  async create(
+    userId: number,
+    createCropDto: CreateCropDto,
+    imagePath?: string,
+  ) {
     return this.prisma.crop.create({
       data: {
         ...createCropDto,
         plantDate: new Date(createCropDto.plantDate),
-        harvestDate: createCropDto.harvestDate ? new Date(createCropDto.harvestDate) : undefined,
-             quantity: createCropDto.quantity
-        ? Number(createCropDto.quantity)
-        : undefined,
+        harvestDate: createCropDto.harvestDate
+          ? new Date(createCropDto.harvestDate)
+          : undefined,
+        quantity: createCropDto.quantity
+          ? Number(createCropDto.quantity)
+          : undefined,
 
-      image:  imagePath,
+        image: imagePath,
         userId,
       },
     });
@@ -41,7 +47,7 @@ export class CropsService {
         where,
         skip,
         take: limit,
-        include: {expenses:true},
+        include: { expenses: true },
         orderBy: { createdAt: 'desc' },
       }),
     ]);
@@ -56,7 +62,10 @@ export class CropsService {
   }
 
   async findOne(id: number) {
-    return this.prisma.crop.findUnique({ where: { id },include: {expenses:true} });
+    return this.prisma.crop.findUnique({
+      where: { id },
+      include: { expenses: true, incomes: true },
+    });
   }
 
   async update(id: number, userId: number, updateCropDto: UpdateCropDto) {
@@ -64,7 +73,7 @@ export class CropsService {
     if (!crop) {
       throw new NotFoundException('crop not found');
     }
-    console.log(`current user id: ${userId} and crop user id: ${crop.userId}`)
+    console.log(`current user id: ${userId} and crop user id: ${crop.userId}`);
     if (crop.userId !== userId) {
       throw new ForbiddenException('you are not allowed to update this crop');
     }
@@ -93,16 +102,14 @@ export class CropsService {
     });
   }
   async getRecentCropActivities(userId: number) {
-
-    const cropExpenses=await this.prisma.cropExpenses.findMany({
-      where: { crop:{userId} },
+    const cropExpenses = await this.prisma.cropExpenses.findMany({
+      where: { crop: { userId } },
       orderBy: { createdAt: 'desc' },
-      take:5,
+      take: 5,
       include: { crop: true },
     });
 
-    
-    return cropExpenses.map((item)=>({
+    return cropExpenses.map((item) => ({
       ...item,
       type: 'expense' as const,
     }));

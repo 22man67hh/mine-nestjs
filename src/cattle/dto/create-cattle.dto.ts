@@ -1,4 +1,9 @@
 import { IsEnum, IsInt, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from "class-validator";
+
+export enum TrackingMode {
+  INDIVIDUAL = 'INDIVIDUAL',
+  GROUP = 'GROUP',
+}
 export enum Gender {
   MALE = 'MALE',
   FEMALE = 'FEMALE',
@@ -41,6 +46,13 @@ export class CreateCattleDto {
 
     @IsOptional()
     image!: string
+    @IsOptional()
+    headCount?: number
+    @IsEnum(TrackingMode,{
+        message:`TrackingMode must be one of :${Object.values(TrackingMode).join(',')}`
+    })
+    trackingMode!: TrackingMode
+
 
 
     @IsNotEmpty()

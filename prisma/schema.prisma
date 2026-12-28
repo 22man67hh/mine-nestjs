@@ -11,49 +11,47 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-model User{
-  id Int @id @default(autoincrement())
-  email String @unique
-  password String
-  fullName String?
+
+model User {
+  id          Int     @id @default(autoincrement())
+  email       String  @unique
+  password    String
+  fullName    String?
   phoneNumber String?
-  address String?
-  country String @default("nepal")
-  otp String?
-  isPackage Boolean @default(false)
-  isActive Boolean @default(false)
-  role String @default("farmer")
+  address     String?
+  country     String  @default("nepal")
+  otp         String?
+  isPackage   Boolean @default(false)
+  isActive    Boolean @default(false)
+  role        String  @default("farmer")
 
-  createdAt DateTime @default(now())
+  createdAt       DateTime     @default(now())
   emailVerifiedAt DateTime?
-  otpExpiresAt DateTime?
-  crops Crop[]
-  cattles Cattle[]
-  supplies FarmSupply[]
-
-
+  otpExpiresAt    DateTime?
+  crops           Crop[]
+  cattles         Cattle[]
+  supplies        FarmSupply[]
 }
+
 model Crop {
-  id Int @id @default(autoincrement())
-  name String 
+  id          Int       @id @default(autoincrement())
+  name        String
   description String
-  image String?
-  plantDate DateTime
+  image       String?
+  plantDate   DateTime
   harvestDate DateTime?
-  quantity Int?
-  cropType CropType
-  unit String
+  quantity    Int?
+  cropType    CropType
+  unit        String
 
-  createdAt DateTime @default(now())
-  updateAt DateTime @updatedAt
-  userId Int
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
-  expenses CropExpenses[]
-  incomes CropIncome[]
-  
-
-
+  createdAt DateTime       @default(now())
+  updateAt  DateTime       @updatedAt
+  userId    Int
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses  CropExpenses[]
+  incomes   CropIncome[]
 }
+
 enum CropType {
   WHEAT
   RICE
@@ -65,31 +63,39 @@ enum CropType {
   COTTON
   OTHER
 }
-
-model Cattle{
-  id Int @id @default(autoincrement())
-  name String?
-  tagNumber String
-  breed String
-  gender Gender
-  cattleType CattleType
-  dateOfBirth DateTime
-  ageInMonths Int?
-  weight Float?
-  stage CattleStage
-healthStatus    HealthStatus  @default(HEALTHY)
-  image           String?      
-  description     String?
+enum TrackingMode {
+  INDIVIDUAL
+  GROUP
+}
+model Cattle {
+  id           Int          @id @default(autoincrement())
+  name         String?
+  trackingMode TrackingMode @default(INDIVIDUAL)
+  headCount    Int?
+  tagNumber    String
+  breed        String
+  gender       Gender
+  cattleType   CattleType
+  dateOfBirth  DateTime
+  ageInMonths  Int?
+  weight       Float?
+  stage        CattleStage
+  healthStatus HealthStatus @default(HEALTHY)
+  image        String?
+  description  String?
 
   userId Int
-  user User  @relation(fields: [userId],references: [id],onDelete: Cascade)
-  @@unique([userId,tagNumber])
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  }
-  enum Gender {
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  incomes   CattleIncome[]
+  movements LiveStockMovement[]
+
+  @@unique([userId, tagNumber])
+}
+
+enum Gender {
   MALE
   FEMALE
 }
@@ -126,10 +132,9 @@ enum HealthStatus {
 
 
 
-
 //  crop expenses table
 
-enum ExpenseType{
+enum ExpenseType {
   FERTILIZER
   PESTICIDE
   SEEDS
@@ -138,40 +143,39 @@ enum ExpenseType{
   TRANSPORTATION
   OTHER
 }
-model CropExpenses{
-  id Int @id @default(autoincrement())
-  title String
-  expense ExpenseType
-  amount Decimal @db.Decimal(10,2)
-  quantity Decimal @db.Decimal(10,2)
 
-  fieldArea Float? @default(0.0)
-  fieldUnit String?
-  unit String?
+model CropExpenses {
+  id       Int         @id @default(autoincrement())
+  title    String
+  expense  ExpenseType
+  amount   Decimal     @db.Decimal(10, 2)
+  quantity Decimal     @db.Decimal(10, 2)
+
+  fieldArea   Float?   @default(0.0)
+  fieldUnit   String?
+  unit        String?
   expenseDate DateTime
-  note String?
-  isParma Boolean @default(false)
-  isPaid Boolean @default(false)
-  cropId Int?
-    crop Crop? @relation(fields: [cropId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  note        String?
+  isParma     Boolean  @default(false)
+  isPaid      Boolean  @default(false)
+  cropId      Int?
+  crop        Crop?    @relation(fields: [cropId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-supplyId Int?
-supply FarmSupply? @relation(fields:[supplyId],references:[id],onDelete: SetNull)
+  supplyId Int?
+  supply   FarmSupply? @relation(fields: [supplyId], references: [id], onDelete: SetNull)
+
   @@index([cropId])
   @@index([expenseDate])
   @@index([supplyId])
   @@map("crop_expenses")
-
-
-
 }
 
 enum IncomeSource {
   HARVEST_SALE
   BYPRODUCT_SALE // e.g., straw, husk, seeds
-  SUBSIDY        // Government or cooperative grants
+  SUBSIDY // Government or cooperative grants
   INSURANCE_CLAIM
   OTHER
 }
@@ -186,31 +190,30 @@ enum PaymentStatus {
 
 model CropIncome {
   id            Int           @id @default(autoincrement())
-  title         String      
+  title         String
   source        IncomeSource  @default(HARVEST_SALE)
-  quantity      Float?      
-  unit          String?       // e.g., "kg", "quintal", "crates"
+  quantity      Float?
+  unit          String? // e.g., "kg", "quintal", "crates"
   pricePerUnit  Decimal?      @db.Decimal(10, 2)
   totalAmount   Decimal       @db.Decimal(10, 2)
   incomeDate    DateTime      @default(now())
-  buyerName     String?      
+  buyerName     String?
   paymentStatus PaymentStatus @default(PAID)
   notes         String?
-  receiptUrl    String?     
+  receiptUrl    String?
 
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  cropId        Int
-  crop          Crop          @relation(fields: [cropId], references: [id], onDelete: Cascade)
+  cropId Int
+  crop   Crop @relation(fields: [cropId], references: [id], onDelete: Cascade)
 
   @@index([cropId])
   @@index([incomeDate])
   @@map("crop_incomes")
 }
 
-
-enum SupplyCategory{
+enum SupplyCategory {
   SEEDS
   FERTILIZERS
   PESTICIDES
@@ -219,7 +222,8 @@ enum SupplyCategory{
   MEDICALSupplies
   OTHER
 }
-enum SupplyUnit{
+
+enum SupplyUnit {
   KG
   TON
   CRATES
@@ -234,44 +238,93 @@ enum SupplyUnit{
 
   OTHER
 }
-model FarmSupply{
-  id Int @id @default(autoincrement())
-  name String
-  category SupplyCategory
-  purchaseUnit SupplyUnit
-  consumeUnit SupplyUnit
+
+model FarmSupply {
+  id                Int            @id @default(autoincrement())
+  name              String
+  category          SupplyCategory
+  purchaseUnit      SupplyUnit
+  consumeUnit       SupplyUnit
   availableQuantity Float?
-  avgPricePerUnit Decimal? @db.Decimal(10,2)
+  avgPricePerUnit   Decimal?       @db.Decimal(10, 2)
   lowStockThreshold Float?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
-  userId Int
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  userId       Int
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purchases    SupplyPurchase[]
+  cropExpenses CropExpenses[]
 
-
+  @@unique([userId, name])
   @@index([userId])
   @@index([name])
-  @@unique([userId,name])
   @@map("farm_supplies")
-  purchases SupplyPurchase[]
-cropExpenses CropExpenses[]
 }
 
 model SupplyPurchase {
-  id           Int        @id @default(autoincrement())
-  quantity     Float      
-  totalCost    Decimal    @db.Decimal(10, 2) 
-  pricePerUnit Decimal    @db.Decimal(10, 2)
-  purchaseDate DateTime   @default(now())
+  id            Int           @id @default(autoincrement())
+  quantity      Float
+  totalCost     Decimal       @db.Decimal(10, 2)
+  pricePerUnit  Decimal       @db.Decimal(10, 2)
+  purchaseDate  DateTime      @default(now())
   paymentStatus PaymentStatus @default(PAID)
-  paidAmount   Decimal    @db.Decimal(10, 2)
-  supplierName String?
-  notes        String?
+  paidAmount    Decimal       @db.Decimal(10, 2)
+  supplierName  String?
+  notes         String?
 
-  supplyId     Int
-  supply       FarmSupply @relation(fields: [supplyId], references: [id], onDelete: Cascade)
+  supplyId Int
+  supply   FarmSupply @relation(fields: [supplyId], references: [id], onDelete: Cascade)
 
   @@index([supplyId])
   @@map("supply_purchases")
+}
+
+model CattleIncome {
+  id            Int           @id @default(autoincrement())
+  title         String
+  source        IncomeSource
+  incomeType    String? // from milk,egg,meat
+  quantity      Float?
+  unit          String?
+  pricePerUnit  Decimal?      @db.Decimal(10, 2)
+  totalAmount   Decimal?      @db.Decimal(10, 2)
+  incomeDate    DateTime
+  buyerName     String?
+  paymentStatus PaymentStatus @default(PAID)
+  notes         String?
+  receiptUrl    String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  cattleId      Int
+  cattle        Cattle        @relation(fields: [cattleId], references: [id], onDelete: Cascade)
+
+  @@index([cattleId])
+  @@index([incomeDate])
+  @@map("cattle_incomes")
+}
+enum LivestockMovementType {
+  PURCHASE
+  BIRTH
+  SALE
+  DEATH
+  TRANSFER_IN
+  TRANSFER_OUT
+  ADJUSTMENT
+}
+model LiveStockMovement{
+  id Int @id @default(autoincrement())
+  type LivestockMovementType 
+  quantity Float?
+  previousCount Int
+  newCount Int
+  movementDate DateTime
+  notes String?
+  cattleId Int
+  cattle Cattle   @relation(fields: [cattleId], references: [id], onDelete: Cascade)
+
+
+   createdAt     DateTime              @default(now())
+
+  @@index([cattleId, movementDate])
 }
